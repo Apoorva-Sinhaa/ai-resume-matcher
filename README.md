@@ -1,6 +1,8 @@
+
+
 # 🌟 AI Resume & Job Matcher
 
-A full-stack AI-powered web app that analyzes your resume against a job description and provides match scoring, skill gap analysis, and a RAG-based career coaching chatbot.
+A professional-grade, full-stack AI application designed to bridge the gap between candidates and recruiters. This tool uses **Nvidia Nemotron-3** to perform deep semantic analysis of resumes against job descriptions, providing match scoring, gap identification, and an intelligent RAG-based career coach.
 
 ---
 
@@ -9,133 +11,25 @@ A full-stack AI-powered web app that analyzes your resume against a job descript
 ```
 ai-resume-matcher/
 ├── backend/
-│   ├── main.py                  # FastAPI app entry point
-│   ├── requirements.txt         # Python dependencies
-│   ├── .env.example             # Copy to .env and add your API key
+│   ├── main.py                  # FastAPI entry point & CORS config
+│   ├── requirements.txt         # Python dependencies (FastAPI, LangChain, etc.)
+│   ├── .env                     # API keys (NVIDIA_API_KEY)
 │   ├── routes/
-│   │   ├── resume.py            # POST /api/upload-resume
-│   │   ├── analyze.py           # POST /api/analyze-job
-│   │   └── chat.py              # POST /api/chat
+│   │   ├── resume.py            # PDF ingestion & processing logic
+│   │   ├── analyze.py           # Weighted scoring & skill gap analysis
+│   │   └── chat.py              # RAG-based conversational AI
 │   └── utils/
-│       ├── pdf_extractor.py     # PyPDF2 text extraction
-│       └── llm_client.py        # All OpenAI prompts & logic
+│       ├── pdf_extractor.py     # Resilient PyPDF2/Regex parsing
+│       └── llm_client.py        # Nvidia Nemotron-3 integration logic
 │
 └── frontend/
-    ├── package.json
-    ├── tailwind.config.js
-    └── src/
-        ├── App.js               # Main application
-        ├── api.js               # Axios API service layer
-        ├── index.css            # Global styles + Tailwind
-        └── components/
-            ├── ResumeUpload.jsx # Drag & drop PDF uploader
-            ├── SkillTags.jsx    # Pastel skill tag display
-            ├── MatchResults.jsx # Match %, missing skills, tips
-            └── Chatbot.jsx      # RAG career assistant chat
+    ├── src/
+    │   ├── api.js               # Service layer for FastAPI communication
+    │   └── components/
+    │       ├── ResumeUpload.jsx # Drag-and-drop interface
+    │       ├── MatchResults.jsx # Dynamic visualization of match % 
+    │       └── Chatbot.jsx      # Context-aware RAG assistant
 ```
-
----
-
-## ⚙️ Prerequisites
-
-- **Python 3.10+**
-- **Node.js 18+** and npm
-- **OpenAI API key** — [get one here](https://platform.openai.com/api-keys)
-
----
-
-## 🚀 Setup & Run
-
-### 1. Clone / unzip the project
-
-```bash
-cd ai-resume-matcher
-```
-
----
-
-### 2. Backend Setup
-
-```bash
-cd backend
-
-# Create virtual environment
-python -m venv venv
-
-# Activate it
-# macOS/Linux:
-source venv/bin/activate
-# Windows:
-venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Set your OpenAI API key
-# Option A: Copy .env.example → .env and fill in your key
-cp .env.example .env
-# Then edit .env: OPENAI_API_KEY=sk-your-actual-key
-
-# Option B: Export directly
-export OPENAI_API_KEY=sk-your-actual-key   # macOS/Linux
-set OPENAI_API_KEY=sk-your-actual-key      # Windows CMD
-
-# Start the FastAPI server
-uvicorn main:app --reload --port 8000
-```
-
-Backend will be running at: **http://localhost:8000**  
-API docs available at: **http://localhost:8000/docs**
-
----
-
-### 3. Frontend Setup
-
-Open a **new terminal**:
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Install Tailwind CSS
-npm install -D tailwindcss postcss autoprefixer
-npx tailwindcss init -p
-
-# Start development server
-npm start
-```
-
-Frontend will open at: **http://localhost:3000**
-
----
-
-## 🎯 How to Use
-
-1. **Upload Resume** — Drag & drop or click to upload your PDF resume
-2. **Paste Job Description** — Paste the full job posting text
-3. **Click "Analyze Match"** — AI extracts skills, computes match %, lists gaps & suggestions
-4. **Chat** — Ask your career coach questions like "What should I learn?" or "How do I tailor my resume?"
-
----
-
-## 🔌 API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/upload-resume` | Upload PDF → extract text + skills |
-| POST | `/api/analyze-job` | Compare resume vs job description |
-| POST | `/api/chat` | Multi-turn career assistant chat |
-
----
-
-## 💡 Customization
-
-- **Change model**: Edit `MODEL = "gpt-4o-mini"` in `backend/utils/llm_client.py`
-- **Adjust prompts**: All 3 prompts are clearly labeled in `llm_client.py`
-- **Change colors**: Edit `tailwind.config.js` color palette
-- **Add more features**: Each route is modular and easy to extend
 
 ---
 
@@ -143,17 +37,59 @@ Frontend will open at: **http://localhost:3000**
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, Tailwind CSS, Axios |
-| Backend | Python, FastAPI, Uvicorn |
-| AI/LLM | OpenAI GPT-4o-mini |
-| PDF Parsing | PyPDF2 |
-| State | React useState (no Redux needed) |
+| **AI / LLM** | **Nvidia Nemotron-3 (via NVIDIA NIM/API)** |
+| **Architecture** | **RAG (Retrieval-Augmented Generation)** |
+| **Backend** | Python, FastAPI, Uvicorn |
+| **Frontend** | React 18, Tailwind CSS, Vite |
+| **Data Extraction** | PyPDF2 + Regex Cleaning |
 
 ---
 
-## ⚠️ Notes
+## 🚀 Setup & Run
 
-- The app uses `gpt-4o-mini` by default — fast and cost-efficient (~$0.001 per analysis)
-- PDF must be text-based (not scanned images) for text extraction to work
-- All context (resume + job description) is sent with each chat message for RAG behavior
-- No database needed — state lives in React during the session
+### 1. Backend Configuration
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+
+# Add your NVIDIA API Key to .env
+echo "NVIDIA_API_KEY=your_key_here" > .env
+
+# Run the server
+uvicorn main:app --reload
+```
+
+### 2. Frontend Configuration
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## 🎯 Key Features
+
+* **Semantic Matching Engine**: Goes beyond simple keyword matching to understand the *context* of your experience relative to job requirements.
+* **RAG-Based Career Coach**: A chatbot that doesn't just give generic advice; it uses your specific resume and the target job description as a "knowledge base" to provide tailored interview prep.
+* **Skill Gap Visualization**: Identifies missing technical and soft skills, providing actionable feedback on what to learn next.
+* **High Performance**: Powered by **FastAPI** for asynchronous request handling and **Vite** for a lightning-fast frontend experience.
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/upload-resume` | Extracts and cleans text from PDF resumes. |
+| `POST` | `/api/analyze-job` | Runs the comparison engine using Nemotron-3. |
+| `POST` | `/api/chat` | Contextual RAG chat for interview coaching. |
+
+---
+
+## ⚠️ Requirements
+- **Nvidia API Key** required for Nemotron-3 inference.
+- Resumes must be text-based PDFs for optimal parsing accuracy.
+- Context-window is optimized for single-session RAG (no external Vector DB required for individual analysis).
